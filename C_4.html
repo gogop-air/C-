@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#586b77" />
+  <title>C# Knowledge Tree — Изучай C# в игре</title>
+  <style>
+    :root {
+      --bg-main: #586b77;
+      --bg-dark: #23272a;
+      --bg-panel: #2d3337;
+      --gold: #e6b85c;
+      --gold-bright: #ffd369;
+      --green: #6ca82f;
+      --green-glow: #97e63c;
+      --neural: #00e5ff;
+      --danger: #e85d5d;
+      --text: #f4f7f8;
+      --line-color: #d7b26d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overscroll-behavior: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ================= СТАРТОВЫЙ ЭКРАН ================= */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #3d505c 0%, #232d33 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      z-index: 999;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #start-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .hand-box {
+      border: 4px solid #fff;
+      border-radius: 24px 18px 26px 16px;
+      padding: clamp(18px, 4vw, 32px) clamp(18px, 5vw, 50px);
+      background: rgba(0, 0, 0, 0.38);
+      box-shadow: 8px 10px 0px rgba(0,0,0,0.45);
+      text-align: center;
+      width: min(600px, 94vw);
+      margin: 12px auto;
+    }
+
+    .hand-box h1 {
+      font-size: clamp(26px, 6vw, 42px);
+      margin: 0 0 10px;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .hand-box p {
+      font-size: clamp(14px, 2.6vw, 18px);
+      line-height: 1.45;
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .btn-main {
+      margin-top: 20px;
+      background: linear-gradient(180deg, #7fc336, var(--green));
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 16px;
+      padding: 14px 44px;
+      font-size: clamp(19px, 4vw, 24px);
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #3d6316, 0 8px 16px rgba(0,0,0,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #3d6316, 0 10px 18px rgba(0,0,0,0.35);
+    }
+
+    .btn-main:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #3d6316;
+    }
+
+    /* ================= ОСНОВНОЙ ИНТЕРФЕЙС ================= */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 50;
+      transform: translateY(-160px);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-hud.show {
+      transform: translateY(0);
+    }
+
+    .hud-badge {
+      background: rgba(35, 39, 42, 0.95);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-weight: bold;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      background: #3a4248;
+      border: 2px solid #888;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--gold-bright);
+      background: #454f57;
+    }
+
+    /* ================= ЛЕВАЯ ПАНЕЛЬ H (НЕЙРОНКА) ================= */
+    .neural-box {
+      position: fixed;
+      left: max(20px, env(safe-area-inset-left));
+      top: 108px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transform: translateX(-240px);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .neural-box.show {
+      transform: translateX(0);
+    }
+
+    .neural-letter {
+      font-size: 46px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      line-height: 1;
+    }
+
+    .neural-check-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      background: rgba(35, 39, 42, 0.94);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 8px;
+      width: 112px;
+      text-align: center;
+      box-shadow: 4px 5px 0 rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+    }
+
+    .neural-check-label.active {
+      border-color: var(--neural);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.65), 4px 5px 0 rgba(0,0,0,0.4);
+      background: #163a45;
+    }
+
+    .neural-svg-box {
+      width: 42px;
+      height: 42px;
+      border: 3px solid #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      background: #1b1f22;
+      margin-bottom: 6px;
+      transition: 0.2s;
+    }
+
+    .neural-check-label.active .neural-svg-box {
+      background: var(--neural);
+      color: #000;
+    }
+
+    .neural-caption {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ddd;
+      line-height: 1.15;
+    }
+
+    .neural-check-label.active .neural-caption {
+      color: var(--neural);
+    }
+
+    /* ================= КНОПКИ ЗУМА И ПОДСКАЗКА ================= */
+    .zoom-controls {
+      position: fixed;
+      left: max(20px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 65;
+      transform: translateX(-160px);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zoom-controls.show {
+      transform: translateX(0);
+    }
+
+    .zoom-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(35, 39, 42, 0.94);
+      border: 3px solid var(--gold);
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .zoom-btn:hover {
+      background: #343b40;
+      transform: scale(1.07);
+    }
+
+    .zoom-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pan-hint {
+      position: fixed;
+      left: 50%;
+      top: max(14px, env(safe-area-inset-top));
+      transform: translate(-50%, -90px);
+      background: rgba(20, 24, 28, 0.85);
+      border: 2px solid rgba(255, 211, 105, 0.6);
+      color: #ffe7a8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 55;
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pan-hint.show {
+      transform: translate(-50%, 0);
+    }
+
+    /* ================= ДЕРЕВО ЗНАНИЙ (PAN & ZOOM) ================= */
+    .tree-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: block;
+      padding: 0;
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(100vh);
+      background-color: var(--bg-main);
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .tree-viewport.show {
+      transform: translateY(0);
+    }
+
+    .tree-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .tree-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1050px;
+      height: 1120px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .tree-canvas.smooth {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tree-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tree-lines path {
+      fill: none;
+      stroke: var(--line-color);
+      stroke-width: 3.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.88;
+    }
+
+    .node-card {
+      position: absolute;
+      width: 108px;
+      min-height: 82px;
+      background: var(--bg-dark);
+      border: 4px solid #6d6d6d;
+      border-radius: 7px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.3s;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.45);
+    }
+
+    .node-card:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+
+    .node-card.unlocked {
+      border-color: var(--gold);
+    }
+
+    .node-card.completed {
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(108, 168, 47, 0.55), 0 5px 12px rgba(0,0,0,0.45);
+    }
+
+    .node-card.active-node {
+      border-color: var(--neural);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.65), 0 5px 12px rgba(0,0,0,0.45);
+    }
+
+    .node-card.locked {
+      filter: brightness(0.65);
+      border-color: #444;
+      cursor: not-allowed;
+    }
+
+    .node-card.locked::after {
+      content: '🔒';
+      position: absolute;
+      font-size: 22px;
+      background: rgba(0,0,0,0.62);
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+    }
+
+    .node-card.just-unlocked {
+      animation: unlockPop 0.9s ease forwards;
+    }
+
+    @keyframes unlockPop {
+      0% { transform: scale(0.6); box-shadow: 0 0 0px var(--gold-bright); }
+      50% { transform: scale(1.22); box-shadow: 0 0 35px var(--gold-bright); border-color: #fff; }
+      100% { transform: scale(1); box-shadow: 0 0 14px var(--gold); }
+    }
+
+    .node-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .node-title {
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      color: #fff;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+
+    .node-progress {
+      width: 100%;
+      background: #3b4045;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      padding: 2px 0;
+      color: #ffd369;
+    }
+
+    .node-stars {
+      position: absolute;
+      top: -12px;
+      right: -8px;
+      background: #1b1e20;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #ffd369;
+    }
+
+    /* ================= НИЖНИЙ БАННЕР ================= */
+    .bottom-banner {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 220px);
+      width: min(880px, 92vw);
+      height: 78px;
+      background: rgba(35, 39, 42, 0.97);
+      border: 4px solid #d9d9d9;
+      border-radius: 18px 12px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 24px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.45);
+      z-index: 70;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-banner.show {
+      transform: translate(-50%, 0);
+    }
+
+    .banner-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow: hidden;
+      margin-right: 10px;
+    }
+
+    .banner-status {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-status.complete {
+      color: var(--green-glow);
+      text-shadow: 0 0 10px rgba(151, 230, 60, 0.6);
+    }
+
+    .banner-dashed {
+      border-bottom: 3px dashed #b5b5b5;
+      width: 95%;
+      height: 4px;
+    }
+
+    .banner-next-btn {
+      width: 95px;
+      height: 56px;
+      background: #31373c;
+      border: 3px solid #cfcfcf;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .banner-next-btn:hover {
+      background: var(--green);
+      border-color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* ================= ПАНЕЛЬ ВОПРОСОВ ================= */
+    .quiz-drawer {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      bottom: 105px;
+      width: min(520px, calc(100vw - 32px));
+      background: rgba(34, 39, 43, 0.98);
+      border: 4px solid var(--gold);
+      border-radius: 18px;
+      box-shadow: -10px 10px 32px rgba(0,0,0,0.65);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      transform: translateX(115%);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .quiz-drawer.open {
+      transform: translateX(0);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #3c444a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .quiz-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--gold-bright);
+    }
+
+    .quiz-close {
+      background: #3a4147;
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .quiz-close:hover {
+      background: var(--danger);
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #b0bec5;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .neural-pill {
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--neural);
+      border: 1px solid var(--neural);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .code-snippet {
+      background: #111417;
+      border-left: 4px solid var(--gold);
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+      color: #9cdcfe;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+      overflow-x: auto;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      background: #30373d;
+      border: 2px solid #4b555e;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      line-height: 1.25;
+    }
+
+    .option-btn:hover {
+      border-color: var(--gold-bright);
+      background: #3a434b;
+    }
+
+    .option-btn.selected {
+      border-color: var(--neural);
+      background: #1d3c47;
+    }
+
+    .code-input {
+      width: 100%;
+      background: #111417;
+      border: 2px solid #4b555e;
+      border-radius: 10px;
+      padding: 12px;
+      color: #fff;
+      font-family: 'Consolas', monospace;
+      font-size: 16px;
+      margin-bottom: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .code-input:focus {
+      border-color: var(--neural);
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 13px 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.2s;
+    }
+
+    .btn-action:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #7fc336, var(--green));
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: linear-gradient(180deg, #d18235, #b86b28);
+      color: #fff;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      background: #2c353b;
+      border-left: 4px solid var(--neural);
+    }
+
+    /* ================= МОДАЛКА РЕЗУЛЬТАТА ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .result-card {
+      background: #262c30;
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 26px);
+      width: min(460px, 94vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.75);
+      animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .result-stars {
+      font-size: clamp(34px, 8vw, 46px);
+      letter-spacing: 8px;
+      margin: 10px 0;
+    }
+
+    .result-percent {
+      font-size: clamp(32px, 7vw, 44px);
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin: 8px 0;
+    }
+
+    .result-reward {
+      font-size: clamp(14px, 2.8vw, 18px);
+      color: #ffd369;
+      margin-bottom: 16px;
+      line-height: 1.35;
+    }
+
+    .particle {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 300;
+      animation: flyParticle 0.9s ease-out forwards;
+    }
+
+    @keyframes flyParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+
+    /* ================= АДАПТИВ: ПЛАНШЕТЫ И ТЕЛЕФОНЫ ================= */
+    @media (max-width: 900px) {
+      .quiz-drawer {
+        top: 10px;
+        left: 8px;
+        right: 8px;
+        bottom: 94px;
+        width: auto;
+        padding: 15px;
+        border-width: 3px;
+      }
+
+      .neural-box {
+        top: 64px;
+        left: max(8px, env(safe-area-inset-left));
+        gap: 4px;
+      }
+
+      .neural-letter {
+        font-size: 28px;
+      }
+
+      .neural-check-label {
+        width: 82px;
+        padding: 6px 4px;
+        border-width: 2.5px;
+      }
+
+      .neural-svg-box {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+        border-width: 2px;
+        margin-bottom: 4px;
+      }
+
+      .neural-caption {
+        font-size: 9px;
+      }
+
+      .zoom-controls {
+        left: auto;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: 94px;
+        transform: translateX(140px);
+      }
+
+      .zoom-controls.show {
+        transform: translateX(0);
+      }
+
+      .zoom-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+        border-width: 2.5px;
+      }
+
+      .bottom-banner {
+        height: 64px;
+        padding: 0 8px 0 14px;
+        border-width: 3px;
+        border-radius: 14px 10px 16px 12px;
+      }
+
+      .banner-status {
+        font-size: 16px;
+      }
+
+      .banner-next-btn {
+        width: 68px;
+        height: 44px;
+        font-size: 24px;
+      }
+
+      .pan-hint {
+        font-size: 11px;
+        top: max(10px, env(safe-area-inset-top));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .top-hud {
+        top: max(6px, env(safe-area-inset-top));
+        right: max(6px, env(safe-area-inset-right));
+        gap: 5px;
+      }
+
+      .hud-badge {
+        padding: 5px 8px;
+        font-size: 11px;
+        border-width: 2px;
+        border-radius: 10px;
+        gap: 4px;
+      }
+
+      .hud-btn {
+        padding: 5px 8px;
+        font-size: 11px;
+        border-width: 1.5px;
+      }
+
+      .neural-box {
+        top: 46px;
+      }
+
+      .neural-letter {
+        display: none;
+      }
+
+      .quiz-drawer {
+        bottom: 84px;
+        padding: 13px;
+      }
+
+      .question-text {
+        font-size: 15.5px;
+      }
+
+      .option-btn {
+        font-size: 14px;
+        padding: 11px 12px;
+      }
+
+      .bottom-banner {
+        height: 58px;
+      }
+
+      .banner-status {
+        font-size: 14px;
+      }
+
+      .banner-next-btn {
+        width: 58px;
+        height: 38px;
+        font-size: 21px;
+      }
+
+      .zoom-controls {
+        bottom: 84px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hand-box {
+        padding: 14px 22px;
+      }
+      .hand-box h1 {
+        font-size: 24px;
+      }
+      .hand-box p {
+        font-size: 13px;
+      }
+      .btn-main {
+        margin-top: 10px;
+        padding: 9px 28px;
+        font-size: 18px;
+      }
+      .neural-box {
+        top: 42px;
+        transform: scale(0.78) translateX(-240px);
+      }
+      .neural-box.show {
+        transform: scale(0.78) translateX(0);
+      }
+      .bottom-banner {
+        height: 52px;
+      }
+      .quiz-drawer {
+        bottom: 68px;
+      }
+      .zoom-controls {
+        bottom: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+  <div id="start-screen">
+    <div class="hand-box">
+      <h1>⚡ C# KNOWLEDGE TREE</h1>
+      <p>Добро пожаловать в интерактивный курс C#!<br/>
+      Проходи ветку знаний, отвечай на вопросы, пиши код, включай <b>Нейронку (H)</b> для хардкора и собирай звёзды с монетами!</p>
+      <button class="btn-main" id="btn-start">СТАРТ 🚀</button>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div id="app">
+    <!-- Верхний HUD -->
+    <div class="top-hud" id="top-hud">
+      <div class="hud-badge">⭐ <span id="hud-stars">0</span></div>
+      <div class="hud-badge">🪙 <span id="hud-coins">0</span></div>
+      <div class="hud-badge">🎯 <span id="hud-progress">1/21</span></div>
+      <button class="hud-btn" id="btn-reset" title="Сбросить весь прогресс">Сброс</button>
+    </div>
+
+    <!-- Подсказка управления камерой -->
+    <div class="pan-hint" id="pan-hint">🖱️ Тяни мышкой/пальцем • Колесо или 2 пальца — зум</div>
+
+    <!-- ЛЕВАЯ ПАНЕЛЬ H (НЕЙРОНКА) -->
+    <div class="neural-box" id="neural-box">
+      <div class="neural-letter">H</div>
+      <div class="neural-check-label" id="neural-toggle" title="Включить усложнение вопросов от нейросети">
+        <div class="neural-svg-box" id="neural-check-icon">✓</div>
+        <div class="neural-caption" id="neural-caption">НЕЙРОНКА<br/>ВЫКЛ</div>
+      </div>
+    </div>
+
+    <!-- Кнопки зума -->
+    <div class="zoom-controls" id="zoom-controls">
+      <button class="zoom-btn" id="btn-zoom-in" title="Приблизить">+</button>
+      <button class="zoom-btn" id="btn-zoom-out" title="Отдалить">−</button>
+      <button class="zoom-btn" id="btn-zoom-reset" title="Центрировать ветку">⌖</button>
+    </div>
+
+    <!-- ДЕРЕВО ЗНАНИЙ С PAN & ZOOM -->
+    <div class="tree-viewport" id="tree-viewport">
+      <div class="tree-canvas" id="tree-canvas">
+        <svg class="tree-lines" id="tree-lines"></svg>
+      </div>
+    </div>
+
+    <!-- НИЖНИЙ БАННЕР -->
+    <div class="bottom-banner" id="bottom-banner">
+      <div class="banner-left">
+        <div class="banner-status" id="banner-status">C# База: Выбери узел на ветке</div>
+        <div class="banner-dashed"></div>
+      </div>
+      <div class="banner-next-btn" id="banner-next-btn" title="Перейти к следующему узлу">➔</div>
+    </div>
+
+    <!-- ВЫПЛЫВАЮЩАЯ ПАНЕЛЬ ВОПРОСОВ СПРАВА -->
+    <div class="quiz-drawer" id="quiz-drawer">
+      <div class="quiz-header">
+        <div class="quiz-title" id="quiz-title">Узел</div>
+        <button class="quiz-close" id="quiz-close">✕</button>
+      </div>
+      <div class="quiz-meta">
+        <span id="quiz-counter">Вопрос 1 / 3</span>
+        <span id="quiz-mistakes">Ошибок: 0</span>
+        <span class="neural-pill" id="quiz-neural-pill" style="display:none;">🧠 NEURAL BOOST</span>
+      </div>
+
+      <div id="quiz-body">
+        <div class="question-text" id="question-text"></div>
+        <div class="code-snippet" id="code-snippet" style="display:none;"></div>
+        <div class="options-list" id="options-list"></div>
+        <input type="text" class="code-input" id="code-input" placeholder="Введи строку кода или ответ..." style="display:none;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <div class="feedback-box" id="feedback-box" style="display:none;"></div>
+      </div>
+
+      <div class="quiz-actions" id="quiz-actions">
+        <button class="btn-action btn-primary" id="btn-submit">Ответить</button>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО РЕЗУЛЬТАТА -->
+    <div class="modal-overlay" id="result-modal">
+      <div class="result-card">
+        <h2 id="result-title" style="margin-top:0; color:#fff;">Уровень пройден!</h2>
+        <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+        <div class="result-percent" id="result-percent">100%</div>
+        <div class="result-reward" id="result-reward">+30 🪙 монет</div>
+        <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
+          <button class="btn-action btn-primary" id="btn-result-ok">К ветке знаний</button>
+          <button class="btn-action btn-warning" id="btn-result-retry">Пройти заново</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /********************************************************************
+     * C# KNOWLEDGE TREE — ПОЛНЫЙ ПРОХОД ТЕСТА ДО КОНЦА + PAN & ZOOM
+     ********************************************************************/
+
+    const SAVE_KEY = "csharp_knowledge_tree_save_v1";
+
+    const NODES = [
+      { id: "static_main", title: "static", icon: "⚙️", parent: null, x: 470, y: 20, tier: 1 },
+      { id: "variables", title: "Переменные", icon: "🍓", parent: "static_main", x: 330, y: 130, tier: 2 },
+      { id: "char_type", title: "char / string", icon: "🟡", parent: "static_main", x: 470, y: 130, tier: 2 },
+      { id: "arrays_intro", title: "int[]", icon: "📊", parent: "static_main", x: 610, y: 130, tier: 2 },
+      { id: "operators", title: "Операторы", icon: "➕", parent: "char_type", x: 400, y: 250, tier: 3 },
+      { id: "conditions", title: "if / bool", icon: "🍏", parent: "char_type", x: 540, y: 250, tier: 3 },
+      { id: "loops_for", title: "Циклы for", icon: "🔁", parent: "operators", x: 300, y: 375, tier: 4 },
+      { id: "print_console", title: "print()", icon: "🖨️", parent: "conditions", x: 530, y: 375, tier: 4 },
+      { id: "inc_expr", title: "1 + 1", icon: "🧮", parent: "conditions", x: 780, y: 375, tier: 4 },
+      { id: "list_collection", title: "List<T>", icon: "🗃️", parent: "loops_for", x: 170, y: 500, tier: 5 },
+      { id: "methods", title: "Методы", icon: "🌳", parent: "loops_for", x: 340, y: 500, tier: 5 },
+      { id: "get_input", title: "Get_input()", icon: "⌨️", parent: "print_console", x: 470, y: 500, tier: 5 },
+      { id: "get_line", title: "Get_Line()", icon: "📝", parent: "print_console", x: 600, y: 500, tier: 5 },
+      { id: "scope_blocks", title: "{xyz}", icon: "📦", parent: "inc_expr", x: 730, y: 500, tier: 5 },
+      { id: "assign_ref", title: "x = 2", icon: "🟰", parent: "inc_expr", x: 860, y: 500, tier: 5 },
+      { id: "classes_oop", title: "class", icon: "🏛️", parent: "list_collection", x: 100, y: 630, tier: 6 },
+      { id: "try_catch", title: "try/catch", icon: "🛡️", parent: "get_input", x: 530, y: 630, tier: 6 },
+      { id: "properties", title: "get; set;", icon: "⚙️", parent: "get_line", x: 640, y: 630, tier: 6 },
+      { id: "random_gen", title: "random()", icon: "🎲", parent: "scope_blocks", x: 760, y: 630, tier: 6 },
+      { id: "using_ns", title: "using", icon: "📚", parent: "scope_blocks", x: 880, y: 630, tier: 6 },
+      { id: "oop_final", title: "unlock()", icon: "🏆", parent: "properties", x: 680, y: 760, tier: 7 }
+    ];
+
+    const QUESTIONS = {
+      static_main: [
+        {
+          type: "choice",
+          q: "С какой функции начинается выполнение любой программы на C#?",
+          options: ["start()", "Main()", "Begin()", "Program()"],
+          answer: "Main()",
+          neuralQ: "Какой модификатор и возвращаемый тип обязателен для точки входа в консольном приложении C#?",
+          neuralOptions: ["public int Start()", "static void Main()", "private string Main()", "void static Run()"],
+          neuralAnswer: "static void Main()",
+          explain: "В C# выполнение начинается с метода static void Main() внутри класса."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для объявления точки входа (только одно слово):",
+          answer: "Main",
+          neuralQ: "Напиши полную сигнатуру метода Main без аргументов (например: static void Main()):",
+          neuralAnswer: "static void Main()",
+          explain: "Точка входа называется Main."
+        },
+        {
+          type: "error",
+          q: "Найди ошибку в коде и напиши правильное ключевое слово вместо 'statik':",
+          code: "statik void Main()\n{\n    Console.WriteLine(\"Hi\");\n}",
+          answer: "static",
+          neuralQ: "В коде ниже перепутаны static и void. Напиши правильную первую строку:",
+          neuralCode: "void static Main()\n{\n}",
+          neuralAnswer: "static void Main()",
+          explain: "Правильно писать static void Main()."
+        }
+      ],
+      variables: [
+        {
+          type: "choice",
+          q: "Какой тип данных используется для хранения целых чисел в C#?",
+          options: ["string", "int", "bool", "double"],
+          answer: "int",
+          neuralQ: "Какой тип займёт 4 байта и хранит целые числа от -2 млрд до +2 млрд?",
+          neuralOptions: ["short", "byte", "int", "long"],
+          neuralAnswer: "int",
+          explain: "int — 32-битное целое число."
+        },
+        {
+          type: "input",
+          q: "Напиши строку кода, которая создаёт целочисленную переменную age со значением 18 (с точкой с запятой):",
+          answer: "int age = 18;",
+          neuralQ: "Объяви переменную типа int с именем count и присвой ей 100 (со знаком ; в конце):",
+          neuralAnswer: "int count = 100;",
+          explain: "Синтаксис: int имя = значение;"
+        },
+        {
+          type: "choice",
+          q: "Можно ли изменить значение переменной после её создания?",
+          options: ["Нет, она постоянная", "Да, если это обычная переменная, а не const", "Только через Main", "Только для строк"],
+          answer: "Да, если это обычная переменная, а не const",
+          neuralQ: "Что произойдёт при попытке присвоить новое значение переменной с модификатором const?",
+          neuralOptions: ["Значение обновится", "Ошибка компиляции", "Будет предупреждение", "Переменная удалится"],
+          neuralAnswer: "Ошибка компиляции",
+          explain: "const нельзя изменить после инициализации."
+        }
+      ],
+      char_type: [
+        {
+          type: "choice",
+          q: "Чем отличается char от string в C#?",
+          options: ["char — один символ в одинарных кавычках, string — строка в двойных", "Они одинаковые", "char только для цифр", "string только для букв"],
+          answer: "char — один символ в одинарных кавычках, string — строка в двойных",
+          neuralQ: "Какой тип используется для хранения текста, а какой для одного символа UTF-16?",
+          neuralOptions: ["string и char", "char и string", "text и symbol", "var и byte"],
+          neuralAnswer: "string и char",
+          explain: "char — 'A', string — \"Hello\"."
+        },
+        {
+          type: "input",
+          q: "Напиши объявление строковой переменной name со значением \"Alex\":",
+          answer: "string name = \"Alex\";",
+          neuralQ: "Объяви переменную string с именем city и текстом \"Moscow\" (с ;):",
+          neuralAnswer: "string city = \"Moscow\";",
+          explain: "Строки в C# заключаются в двойные кавычки."
+        },
+        {
+          type: "error",
+          q: "В чём ошибка? Напиши правильный вариант объявления символа 'A':",
+          code: "char letter = \"A\";",
+          answer: "char letter = 'A';",
+          neuralQ: "Исправь кавычки для типа char (напиши всю строку):",
+          neuralCode: "char c = \"B\";",
+          neuralAnswer: "char c = 'B';",
+          explain: "Для char используются одинарные кавычки 'A'."
+        }
+      ],
+      arrays_intro: [
+        {
+          type: "choice",
+          q: "Какой индекс у первого элемента массива в C#?",
+          options: ["1", "0", "-1", "Зависит от длины"],
+          answer: "0",
+          neuralQ: "Каким будет индекс последнего элемента массива int[] arr = new int[5]?",
+          neuralOptions: ["5", "4", "6", "0"],
+          neuralAnswer: "4",
+          explain: "Индексация массивов в C# начинается с 0."
+        },
+        {
+          type: "input",
+          q: "Создай массив из 3 целых чисел: int[] nums = new int[?]; (напиши полностью с числом):",
+          answer: "int[] nums = new int[3];",
+          neuralQ: "Объяви целочисленный массив arr на 10 элементов:",
+          neuralAnswer: "int[] arr = new int[10];",
+          explain: "Размер указывается в квадратных скобках после типа."
+        },
+        {
+          type: "choice",
+          q: "Что вернёт nums.Length для массива из 3 элементов?",
+          options: ["2", "3", "0", "Ошибку"],
+          answer: "3",
+          neuralQ: "Какое свойство массива хранит количество его элементов?",
+          neuralOptions: ["Count", "Length", "Size", "Len"],
+          neuralAnswer: "Length",
+          explain: "У массива свойство Length, а у List — Count."
+        }
+      ],
+      operators: [
+        {
+          type: "choice",
+          q: "Чему равно 10 % 3 в C#?",
+          options: ["3", "1", "0.33", "3.3"],
+          answer: "1",
+          neuralQ: "Что делает оператор % в C#?",
+          neuralOptions: ["Процент", "Остаток от деления", "Деление нацело", "Умножение"],
+          neuralAnswer: "Остаток от деления",
+          explain: "10 % 3 = 1 (остаток от деления)."
+        },
+        {
+          type: "input",
+          q: "Запиши результат выражения: 2 + 3 * 4",
+          answer: "14",
+          neuralQ: "Запиши результат: (2 + 3) * 4",
+          neuralAnswer: "20",
+          explain: "Скобки меняют приоритет операций."
+        },
+        {
+          type: "choice",
+          q: "Что делает оператор ++?",
+          options: ["Увеличивает на 1", "Умножает на 2", "Прибавляет 2", "Сравнивает"],
+          answer: "Увеличивает на 1",
+          neuralQ: "Чему равно x после int x = 5; x += 3;?",
+          neuralOptions: ["5", "3", "8", "53"],
+          neuralAnswer: "8",
+          explain: "x++ и x += 1 увеличивают значение на 1."
+        }
+      ],
+      conditions: [
+        {
+          type: "choice",
+          q: "Какой тип данных принимает только true или false?",
+          options: ["int", "bool", "char", "string"],
+          answer: "bool",
+          neuralQ: "Результатом какого выражения будет тип bool?",
+          neuralOptions: ["5 + 5", "\"a\" + \"b\"", "5 > 3", "int.Parse(\"5\")"],
+          neuralAnswer: "5 > 3",
+          explain: "Логический тип bool хранит true/false."
+        },
+        {
+          type: "input",
+          q: "Напиши оператор 'равно' для сравнения двух значений (два символа):",
+          answer: "==",
+          neuralQ: "Напиши оператор 'не равно' в C# (два символа):",
+          neuralAnswer: "!=",
+          explain: "Для сравнения используется ==, а = — это присваивание."
+        },
+        {
+          type: "error",
+          q: "Найди ошибку в условии и напиши правильную строку if:",
+          code: "if (x = 5)\n{\n    Console.WriteLine();\n}",
+          answer: "if (x == 5)",
+          neuralQ: "Исправь оператор сравнения в if (a = b):",
+          neuralCode: "if (a = b)\n{\n}",
+          neuralAnswer: "if (a == b)",
+          explain: "В условии нужно использовать ==."
+        }
+      ],
+      loops_for: [
+        {
+          type: "choice",
+          q: "Сколько раз выполнится цикл for (int i = 0; i < 5; i++)?",
+          options: ["4", "5", "6", "Бесконечно"],
+          answer: "5",
+          neuralQ: "Сколько раз выполнится for (int i = 1; i <= 3; i++)?",
+          neuralOptions: ["2", "3", "4", "1"],
+          neuralAnswer: "3",
+          explain: "От 0 до 4 включительно — это 5 итераций."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для досрочного выхода из цикла:",
+          answer: "break",
+          neuralQ: "Напиши ключевое слово, которое переходит сразу к следующей итерации цикла:",
+          neuralAnswer: "continue",
+          explain: "break прерывает цикл, continue пропускает шаг."
+        },
+        {
+          type: "choice",
+          q: "Какой цикл гарантированно выполнится хотя бы 1 раз?",
+          options: ["for", "while", "do-while", "foreach"],
+          answer: "do-while",
+          neuralQ: "В каком цикле условие проверяется после тела цикла?",
+          neuralOptions: ["while", "for", "do-while", "switch"],
+          neuralAnswer: "do-while",
+          explain: "do-while сначала выполняет тело, потом проверяет условие."
+        }
+      ],
+      print_console: [
+        {
+          type: "input",
+          q: "Напиши команду вывода строки \"Hello\" в консоль (с ;):",
+          answer: "Console.WriteLine(\"Hello\");",
+          neuralQ: "Напиши команду вывода \"C#\" без перехода на новую строку:",
+          neuralAnswer: "Console.Write(\"C#\");",
+          explain: "Console.WriteLine выводит текст и переносит строку."
+        },
+        {
+          type: "choice",
+          q: "Чем отличается Console.Write от Console.WriteLine?",
+          options: ["Ничем", "WriteLine добавляет перенос строки", "Write быстрее", "Write только для чисел"],
+          answer: "WriteLine добавляет перенос строки",
+          neuralQ: "Какой метод выведет значение и добавит символ новой строки?",
+          neuralOptions: ["Console.Print()", "Console.Write()", "Console.WriteLine()", "Console.Log()"],
+          neuralAnswer: "Console.WriteLine()",
+          explain: "WriteLine = Write + новая строка."
+        },
+        {
+          type: "choice",
+          q: "Что выведет Console.WriteLine(5 + 3);?",
+          options: ["53", "8", "5 + 3", "Ошибка"],
+          answer: "8",
+          neuralQ: "Что выведет Console.WriteLine(\"5\" + 3);?",
+          neuralOptions: ["8", "53", "Ошибка", "5 3"],
+          neuralAnswer: "53",
+          explain: "Числа складываются, а строка + число даёт конкатенацию."
+        }
+      ],
+      inc_expr: [
+        {
+          type: "choice",
+          q: "Чему равно x после: int x = 2; x = x + 2;?",
+          options: ["2", "4", "0", "22"],
+          answer: "4",
+          neuralQ: "Чему равно x после: int x = 2; x *= 3;?",
+          neuralOptions: ["5", "6", "23", "2"],
+          neuralAnswer: "6",
+          explain: "x = x + 2 даёт 4."
+        },
+        {
+          type: "input",
+          q: "Запиши значение: 7 / 2 (целочисленное деление int)",
+          answer: "3",
+          neuralQ: "Запиши значение: 7 % 2",
+          neuralAnswer: "1",
+          explain: "При делении int дробная часть отбрасывается."
+        },
+        {
+          type: "choice",
+          q: "Какой результат у 1 + 1 в выражении int a = 1 + 1;?",
+          options: ["2", "\"11\"", "true", "Ошибка"],
+          answer: "2",
+          neuralQ: "Что произойдёт при делении int на int: 5 / 2?",
+          neuralOptions: ["2.5", "2", "3", "Ошибка"],
+          neuralAnswer: "2",
+          explain: "Целочисленное деление даёт 2."
+        }
+      ],
+      list_collection: [
+        {
+          type: "choice",
+          q: "Чем List<T> удобнее массива?",
+          options: ["Может менять размер", "Работает быстрее массива", "Не требует типа", "Встроен в язык без using"],
+          answer: "Может менять размер",
+          neuralQ: "Какое пространство имён нужно подключить для List<T>?",
+          neuralOptions: ["System.IO", "System.Collections.Generic", "System.Text", "System.Linq"],
+          neuralAnswer: "System.Collections.Generic",
+          explain: "List<T> находится в System.Collections.Generic и умеет расширяться."
+        },
+        {
+          type: "input",
+          q: "Напиши метод добавления элемента в List с именем list (например: list.???):",
+          answer: "list.Add()",
+          neuralQ: "Напиши свойство списка list, которое хранит количество элементов:",
+          neuralAnswer: "list.Count",
+          explain: "Элементы добавляются через list.Add(...), а размер в list.Count."
+        },
+        {
+          type: "choice",
+          q: "Как удалить элемент из List?",
+          options: ["list.Remove(x)", "delete list[x]", "list.Pop()", "list.Clear(x)"],
+          answer: "list.Remove(x)",
+          neuralQ: "Какой метод полностью очищает список?",
+          neuralOptions: ["list.Empty()", "list.Clear()", "list.DeleteAll()", "list.Reset()"],
+          neuralAnswer: "list.Clear()",
+          explain: "Remove удаляет элемент, Clear очищает весь список."
+        }
+      ],
+      methods: [
+        {
+          type: "choice",
+          q: "Что возвращает метод с ключевым словом void?",
+          options: ["0", "Ничего", "true", "Строку"],
+          answer: "Ничего",
+          neuralQ: "Может ли метод с void использовать оператор return с значением?",
+          neuralOptions: ["Да, любое число", "Нет, только return; для выхода", "Только return 0;", "Да, строку"],
+          neuralAnswer: "Нет, только return; для выхода",
+          explain: "void означает отсутствие возвращаемого значения."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для возврата значения из метода:",
+          answer: "return",
+          neuralQ: "Напиши метод, возвращающий int и возвращающий 5 (одна строка return):",
+          neuralAnswer: "return 5;",
+          explain: "return возвращает результат и завершает метод."
+        },
+        {
+          type: "choice",
+          q: "Где объявляются методы в C#?",
+          options: ["Внутри класса", "Внутри цикла", "Вне Main обязательно после него", "В файле Program.txt"],
+          answer: "Внутри класса",
+          neuralQ: "Можно ли вызвать метод до его объявления внутри класса?",
+          neuralOptions: ["Нет, только после", "Да, порядок методов в классе не важен", "Только static", "Только через new"],
+          neuralAnswer: "Да, порядок методов в классе не важен",
+          explain: "Методы — члены класса."
+        }
+      ],
+      get_input: [
+        {
+          type: "input",
+          q: "Напиши команду чтения строки с клавиатуры в консоли:",
+          answer: "Console.ReadLine();",
+          neuralQ: "Напиши команду чтения одной клавиши (символа) из консоли:",
+          neuralAnswer: "Console.ReadKey();",
+          explain: "Console.ReadLine() считывает строку до Enter."
+        },
+        {
+          type: "choice",
+          q: "Какого типа данные возвращает Console.ReadLine()?",
+          options: ["int", "string", "char", "bool"],
+          answer: "string",
+          neuralQ: "Почему Console.ReadLine() нельзя сразу сложить с int без конвертации?",
+          neuralOptions: ["Он возвращает string", "Он возвращает void", "Он работает только с числами", "Он возвращает bool"],
+          neuralAnswer: "Он возвращает string",
+          explain: "ReadLine всегда возвращает string."
+        },
+        {
+          type: "choice",
+          q: "Как превратить введённую строку в число?",
+          options: ["int.Parse(str)", "(int)str", "str.ToInt()", "number(str)"],
+          answer: "int.Parse(str)",
+          neuralQ: "Какой метод безопаснее использует TryParse?",
+          neuralOptions: ["int.TryParse(str, out int res)", "int.ParseSafe(str)", "Convert.ToInt(str)", "str.ToInteger()"],
+          neuralAnswer: "int.TryParse(str, out int res)",
+          explain: "int.Parse или Convert.ToInt32 превращают строку в число."
+        }
+      ],
+      get_line: [
+        {
+          type: "choice",
+          q: "Что делает Convert.ToInt32(\"42\")?",
+          options: ["Возвращает число 42", "Возвращает строку \"42\"", "Ошибку", "42.0"],
+          answer: "Возвращает число 42",
+          neuralQ: "Что произойдёт при int.Parse(\"abc\")?",
+          neuralOptions: ["Вернёт 0", "Вызовет FormatException", "Вернёт null", "Вернёт -1"],
+          neuralAnswer: "Вызовет FormatException",
+          explain: "Конвертация строки в int даёт целое число, а при неверном формате кидает исключение."
+        },
+        {
+          type: "input",
+          q: "Напиши метод класса Convert для преобразования в int (например: Convert.???(\"5\")):",
+          answer: "Convert.ToInt32(\"5\")",
+          neuralQ: "Напиши метод преобразования строки в число через Parse:",
+          neuralAnswer: "int.Parse(\"5\")",
+          explain: "Convert.ToInt32(\"5\") преобразует строку в число."
+        },
+        {
+          type: "choice",
+          q: "Как вывести число из ReadLine() в консоль без сохранения в переменную?",
+          options: ["Console.WriteLine(Console.ReadLine());", "Console.ReadLine(Console.WriteLine());", "print(ReadLine())", "Невозможно"],
+          answer: "Console.WriteLine(Console.ReadLine());",
+          neuralQ: "Можно ли передавать вызов метода внутрь другого метода как аргумент?",
+          neuralOptions: ["Да", "Нет", "Только для чисел", "Только в Main"],
+          neuralAnswer: "Да",
+          explain: "ReadLine возвращает string, который сразу принимает WriteLine."
+        }
+      ],
+      scope_blocks: [
+        {
+          type: "choice",
+          q: "Что обозначают фигурные скобки { } в C#?",
+          options: ["Блок кода и область видимости", "Массив", "Комментарий", "Строку"],
+          answer: "Блок кода и область видимости",
+          neuralQ: "Видна ли переменная, объявленная внутри { }, снаружи блока?",
+          neuralOptions: ["Да", "Нет, только внутри блока", "Только если static", "Только в цикле"],
+          neuralAnswer: "Нет, только внутри блока",
+          explain: "{ } задают границы блока и локальной области видимости."
+        },
+        {
+          type: "input",
+          q: "Напиши символ, которым обозначается однострочный комментарий в C# (два символа):",
+          answer: "//",
+          neuralQ: "Напиши открывающую комбинацию для многострочного комментария (два символа):",
+          neuralAnswer: "/*",
+          explain: "// — однострочный комментарий, /* ... */ — многострочный."
+        },
+        {
+          type: "error",
+          q: "Почему код ниже не скомпилируется? Напиши имя переменной, к которой нет доступа снаружи:",
+          code: "if (true)\n{\n    int secret = 10;\n}\nConsole.WriteLine(secret);",
+          answer: "secret",
+          neuralQ: "Напиши слово, пропущенное в объявлении переменной вне блока:",
+          neuralCode: "// Ошибка: переменная видна только в { }\nint x = 5;",
+          neuralAnswer: "int x = 5;",
+          explain: "Переменная secret объявлена внутри блока { } и снаружи не видна."
+        }
+      ],
+      assign_ref: [
+        {
+          type: "choice",
+          q: "Чем отличается = от == в C#?",
+          options: ["= присваивает, == сравнивает", "Они равны", "= сравнивает, == присваивает", "== только для строк"],
+          answer: "= присваивает, == сравнивает",
+          neuralQ: "Что делает оператор += ?",
+          neuralOptions: ["Прибавляет и присваивает", "Сравнивает", "Увеличивает на 2", "Удаляет"],
+          neuralAnswer: "Прибавляет и присваивает",
+          explain: "= — присваивание, == — проверка равенства."
+        },
+        {
+          type: "input",
+          q: "Запиши строку, которая присваивает переменной x значение 2:",
+          answer: "x = 2;",
+          neuralQ: "Запиши строку, которая увеличивает x на 5 через += (с ;):",
+          neuralAnswer: "x += 5;",
+          explain: "Присваивание: x = 2;"
+        },
+        {
+          type: "choice",
+          q: "Если a = 5; b = a; a = 10; то чему равно b для int?",
+          options: ["10", "5", "15", "0"],
+          answer: "5",
+          neuralQ: "Для значимых типов (int) присваивание b = a копирует значение или ссылку?",
+          neuralOptions: ["Копирует значение", "Копирует ссылку", "Ничего не делает", "Создаёт массив"],
+          neuralAnswer: "Копирует значение",
+          explain: "int — значимый тип, значение копируется (b останется 5)."
+        }
+      ],
+      classes_oop: [
+        {
+          type: "choice",
+          q: "С чего начинается создание объекта класса Player?",
+          options: ["Player p = new Player();", "object p = Player;", "new Player p;", "class p = Player();"],
+          answer: "Player p = new Player();",
+          neuralQ: "Что вызывается при создании объекта через new?",
+          neuralOptions: ["Конструктор класса", "Деструктор", "Метод Main", "Свойство Count"],
+          neuralAnswer: "Конструктор класса",
+          explain: "Объект создаётся через new ИмяКласса()."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для объявления класса с именем Hero:",
+          answer: "class Hero",
+          neuralQ: "Напиши ключевое слово, которое делает поле или метод доступным только внутри класса:",
+          neuralAnswer: "private",
+          explain: "Класс объявляется через class Hero { ... }."
+        },
+        {
+          type: "choice",
+          q: "Что такое поле класса?",
+          options: ["Переменная внутри класса", "Цикл", "Файл программы", "Комментарий"],
+          answer: "Переменная внутри класса",
+          neuralQ: "Как называется метод, который имеет то же имя, что и класс, и не возвращает тип?",
+          neuralOptions: ["Конструктор", "Main", "Get", "Setter"],
+          neuralAnswer: "Конструктор",
+          explain: "Поля описывают состояние объекта."
+        }
+      ],
+      try_catch: [
+        {
+          type: "choice",
+          q: "Зачем нужна конструкция try-catch?",
+          options: ["Для обработки исключений и ошибок", "Для циклов", "Для создания массивов", "Для ускорения кода"],
+          answer: "Для обработки исключений и ошибок",
+          neuralQ: "В какой блок попадает управление, если в try возникло исключение?",
+          neuralOptions: ["В catch", "В finally до catch", "В Main", "В break"],
+          neuralAnswer: "В catch",
+          explain: "try выполняет рискованный код, catch ловит ошибку."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово блока перехвата ошибки (одно слово):",
+          answer: "catch",
+          neuralQ: "Напиши ключевое слово блока, который выполняется всегда после try/catch:",
+          neuralAnswer: "finally",
+          explain: "Блок catch перехватывает исключение."
+        },
+        {
+          type: "error",
+          q: "Какой блок пропущен после try { ... } для перехвата ошибки?",
+          code: "try\n{\n    int x = int.Parse(\"abc\");\n}\n// Здесь нужен блок...",
+          answer: "catch",
+          neuralQ: "Напиши блок catch с исключением Exception:",
+          neuralAnswer: "catch (Exception ex)",
+          explain: "После try должен идти catch."
+        }
+      ],
+      properties: [
+        {
+          type: "choice",
+          q: "Для чего используются свойства { get; set; } в C#?",
+          options: ["Для контролируемого доступа к полям", "Для циклов", "Для подключения библиотек", "Для создания массивов"],
+          answer: "Для контролируемого доступа к полям",
+          neuralQ: "Что означает автосвойство public int Age { get; set; }?",
+          neuralOptions: ["Автоматическое свойство с чтением и записью", "Приватное поле без доступа", "Метод без параметров", "Константу"],
+          neuralAnswer: "Автоматическое свойство с чтением и записью",
+          explain: "Свойства инкапсулируют доступ к полям через get и set."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для доступа на чтение внутри свойства (одно слово):",
+          answer: "get",
+          neuralQ: "Напиши ключевое слово для записи значения внутри свойства (одно слово):",
+          neuralAnswer: "set",
+          explain: "get возвращает значение, set задаёт новое."
+        },
+        {
+          type: "choice",
+          q: "Как сделать свойство доступным только для чтения извне?",
+          options: ["public int X { get; private set; }", "public int X { set; }", "private int X { get; }", "readonly X"],
+          answer: "public int X { get; private set; }",
+          neuralQ: "Что даёт ключевое слово value внутри set?",
+          neuralOptions: ["Новое присваиваемое значение", "Старое значение", "Имя свойства", "Ссылку на класс"],
+          neuralAnswer: "Новое присваиваемое значение",
+          explain: "private set или только get ограничивают запись."
+        }
+      ],
+      random_gen: [
+        {
+          type: "choice",
+          q: "Как создать генератор случайных чисел в C#?",
+          options: ["Random rnd = new Random();", "Random rnd = Random();", "rnd = new random();", "Random.New()"],
+          answer: "Random rnd = new Random();",
+          neuralQ: "Какой метод вернёт случайное число от 1 до 10 включительно?",
+          neuralOptions: ["rnd.Next(1, 11)", "rnd.Next(1, 10)", "rnd.Random(1, 10)", "rnd.Get(10)"],
+          neuralAnswer: "rnd.Next(1, 11)",
+          explain: "new Random() создаёт объект генератора."
+        },
+        {
+          type: "input",
+          q: "Напиши вызов метода получения случайного числа от 0 до 10 (не включая 10):",
+          answer: "rnd.Next(10)",
+          neuralQ: "Какой метод возвращает случайное число от 0 до 1 (double)?",
+          neuralAnswer: "rnd.NextDouble()",
+          explain: "Next(10) возвращает число 0..9."
+        },
+        {
+          type: "choice",
+          q: "Верхняя граница в rnd.Next(0, 5) входит в диапазон?",
+          options: ["Нет, только 0..4", "Да, 0..5", "Только 5", "Зависит от ОС"],
+          answer: "Нет, только 0..4",
+          neuralQ: "Что вернёт rnd.Next(5, 5)?",
+          neuralOptions: ["5", "0", "Ошибка или всегда 5 в зависимости от перегрузки", "Случайное число"],
+          neuralAnswer: "Ошибка или всегда 5 в зависимости от перегрузки",
+          explain: "Верхняя граница в Next(min, max) не включается."
+        }
+      ],
+      using_ns: [
+        {
+          type: "choice",
+          q: "Зачем нужна директива using System; в начале файла?",
+          options: ["Подключает пространство имён System", "Запускает Main", "Удаляет ошибки", "Создаёт класс"],
+          answer: "Подключает пространство имён System",
+          neuralQ: "Без какой директивы не будет работать Console.WriteLine?",
+          neuralOptions: ["using System;", "using IO;", "using Main;", "import System;"],
+          neuralAnswer: "using System;",
+          explain: "using подключает пространства имён, чтобы не писать System.Console."
+        },
+        {
+          type: "input",
+          q: "Напиши директиву подключения System (с ;):",
+          answer: "using System;",
+          neuralQ: "Напиши пространство имён, в котором лежат базовые классы вроде Console и int:",
+          neuralAnswer: "System",
+          explain: "using System;"
+        },
+        {
+          type: "choice",
+          q: "Что такое пространство имён (namespace)?",
+          options: ["Контейнер для классов и организации кода", "Тип переменной", "Цикл", "Метод"],
+          answer: "Контейнер для классов и организации кода",
+          neuralQ: "Можно ли подключить несколько using в одном файле?",
+          neuralOptions: ["Да, сколько угодно", "Нет, только один", "Максимум два", "Только внутри Main"],
+          neuralAnswer: "Да, сколько угодно",
+          explain: "namespace группирует классы."
+        }
+      ],
+      oop_final: [
+        {
+          type: "choice",
+          q: "Что такое инкапсуляция в ООП?",
+          options: ["Скрытие внутренней реализации и доступ через методы/свойства", "Создание циклов", "Наследование классов", "Компиляция в exe"],
+          answer: "Скрытие внутренней реализации и доступ через методы/свойства",
+          neuralQ: "Как называется создание нового класса на основе существующего?",
+          neuralOptions: ["Наследование", "Инкапсуляция", "Полиморфизм", "Абстракция"],
+          neuralAnswer: "Наследование",
+          explain: "Инкапсуляция защищает данные класса."
+        },
+        {
+          type: "input",
+          q: "Напиши ключевое слово для наследования класса Child от Base (одно слово):",
+          answer: "class Child : Base",
+          neuralQ: "Какое ключевое слово запрещает наследование от класса?",
+          neuralAnswer: "sealed",
+          explain: "Наследование записывается через двоеточие: class Child : Base."
+        },
+        {
+          type: "choice",
+          q: "Ты прошёл весь базовый путь по C#! Что дальше?",
+          options: ["Писать свои консольные проекты и учить LINQ/ASP.NET", "Бросать программирование", "Учить только Paint", "Ничего"],
+          answer: "Писать свои консольные проекты и учить LINQ/ASP.NET",
+          neuralQ: "Какой метод переопределения метода родителя используется в C#?",
+          neuralOptions: ["override", "replace", "super", "redefine"],
+          neuralAnswer: "override",
+          explain: "override + virtual позволяют переопределять поведение базового класса."
+        }
+      ]
+    };
+
+    let state = {
+      started: false,
+      neuralOn: false,
+      coins: 0,
+      stars: 0,
+      unlocked: ["static_main"],
+      completed: {},
+      lastNodeId: "static_main"
+    };
+
+    let activeQuiz = {
+      nodeId: null,
+      questions: [],
+      index: 0,
+      mistakes: 0,
+      solvedPoints: 0,
+      totalPoints: 0,
+      currentQuestion: null,
+      isReformulated: false,
+      attemptOnCurrent: 0
+    };
+
+    // ================= КАМЕРА (PAN & ZOOM) =================
+    const viewport = document.getElementById("tree-viewport");
+    const canvas = document.getElementById("tree-canvas");
+
+    const cam = {
+      x: 0,
+      y: 0,
+      scale: 0.88,
+      minScale: 0.35,
+      maxScale: 2.1
+    };
+
+    let isMouseDown = false;
+    let dragMoved = false;
+    let startClientX = 0;
+    let startClientY = 0;
+    let startCamX = 0;
+    let startCamY = 0;
+
+    let touchMode = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartCamX = 0;
+    let touchStartCamY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchWorldMid = { x: 0, y: 0 };
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function clampCamera() {
+      cam.scale = clamp(cam.scale, cam.minScale, cam.maxScale);
+      const canvasW = 1050 * cam.scale;
+      const canvasH = 1120 * cam.scale;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      if (canvasW <= vw - 20) {
+        cam.x = (vw - canvasW) / 2;
+      } else {
+        cam.x = clamp(cam.x, vw - canvasW - 40, 40);
+      }
+
+      if (canvasH <= vh - 20) {
+        cam.y = (vh - canvasH) / 2;
+      } else {
+        cam.y = clamp(cam.y, vh - canvasH - 60, 80);
+      }
+    }
+
+    function applyCamera() {
+      clampCamera();
+      canvas.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+    }
+
+    function centerTree(focusNodeId = null, offsetLeftForQuiz = false) {
+      canvas.classList.add("smooth");
+      if (focusNodeId) {
+        const node = NODES.find(n => n.id === focusNodeId);
+        if (node) {
+          const cx = node.x + 54;
+          const cy = node.y + 41;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+
+          let targetScreenX = vw / 2;
+          let targetScreenY = vh / 2 - 20;
+
+          if (offsetLeftForQuiz && vw > 900) {
+            targetScreenX = Math.max(260, (vw - 540) / 2 + 60);
+          }
+          if (vw <= 900) {
+            targetScreenY = vh * 0.25;
+          }
+          cam.x = targetScreenX - cx * cam.scale;
+          cam.y = targetScreenY - cy * cam.scale;
+          applyCamera();
+          setTimeout(() => canvas.classList.remove("smooth"), 480);
+          return;
+        }
+      }
+
+      const root = NODES[0];
+      const cx = root.x + 54;
+      const cy = root.y + 41;
+      const vw = window.innerWidth;
+      cam.scale = vw < 480 ? 0.54 : vw < 768 ? 0.62 : 0.9;
+      cam.x = vw / 2 - cx * cam.scale;
+      cam.y = window.innerHeight * (vw <= 900 ? 0.22 : 0.28) - cy * cam.scale;
+      applyCamera();
+      setTimeout(() => canvas.classList.remove("smooth"), 480);
+    }
+
+    function zoomAtPoint(px, py, factor) {
+      const worldX = (px - cam.x) / cam.scale;
+      const worldY = (py - cam.y) / cam.scale;
+      const newScale = clamp(cam.scale * factor, cam.minScale, cam.maxScale);
+
+      cam.scale = newScale;
+      cam.x = px - worldX * newScale;
+      cam.y = py - worldY * newScale;
+      applyCamera();
+    }
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      zoomAtPoint(px, py, factor);
+    }, { passive: false });
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      isMouseDown = true;
+      dragMoved = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      startCamX = cam.x;
+      startCamY = cam.y;
+      viewport.classList.add("dragging");
+      canvas.classList.remove("smooth");
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isMouseDown) return;
+      const dx = e.clientX - startClientX;
+      const dy = e.clientY - startClientY;
+      if (Math.hypot(dx, dy) > 6) {
+        dragMoved = true;
+      }
+      if (dragMoved) {
+        cam.x = startCamX + dx;
+        cam.y = startCamY + dy;
+        applyCamera();
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isMouseDown) return;
+      isMouseDown = false;
+      viewport.classList.remove("dragging");
+    });
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+    }
+
+    viewport.addEventListener("touchstart", (e) => {
+      canvas.classList.remove("smooth");
+      const rect = viewport.getBoundingClientRect();
+
+      if (e.touches.length === 1) {
+        touchMode = "pan";
+        dragMoved = false;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchStartCamX = cam.x;
+        touchStartCamY = cam.y;
+      } else if (e.touches.length === 2) {
+        touchMode = "pinch";
+        dragMoved = true;
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        pinchStartDist = getTouchDist(t1, t2) || 1;
+        pinchStartScale = cam.scale;
+
+        const midClientX = (t1.clientX + t2.clientX) / 2;
+        const midClientY = (t1.clientY + t2.clientY) / 2;
+        const px = midClientX - rect.left;
+        const py = midClientY - rect.top;
+
+        pinchWorldMid = {
+          x: (px - cam.x) / cam.scale,
+          y: (py - cam.y) / cam.scale
+        };
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchmove", (e) => {
+      const rect = viewport.getBoundingClientRect();
+
+      if (touchMode === "pan" && e.touches.length === 1) {
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+
+        if (Math.hypot(dx, dy) > 6) {
+          dragMoved = true;
+        }
+        if (dragMoved) {
+          e.preventDefault();
+          cam.x = touchStartCamX + dx;
+          cam.y = touchStartCamY + dy;
+          applyCamera();
+        }
+      } else if (touchMode === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = getTouchDist(t1, t2) || 1;
+        const factor = dist / pinchStartDist;
+        const newScale = clamp(pinchStartScale * factor, cam.minScale, cam.maxScale);
+
+        const midClientX = (t1.clientX + t2.clientX) / 2;
+        const midClientY = (t1.clientY + t2.clientY) / 2;
+        const px = midClientX - rect.left;
+        const py = midClientY - rect.top;
+
+        cam.scale = newScale;
+        cam.x = px - pinchWorldMid.x * newScale;
+        cam.y = py - pinchWorldMid.y * newScale;
+        applyCamera();
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchend", (e) => {
+      if (e.touches.length === 1) {
+        touchMode = "pan";
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchStartCamX = cam.x;
+        touchStartCamY = cam.y;
+        dragMoved = true;
+      } else if (e.touches.length === 0) {
+        touchMode = null;
+      }
+    });
+
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      canvas.classList.add("smooth");
+      zoomAtPoint(window.innerWidth / 2, window.innerHeight / 2, 1.22);
+      setTimeout(() => canvas.classList.remove("smooth"), 250);
+    });
+
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      canvas.classList.add("smooth");
+      zoomAtPoint(window.innerWidth / 2, window.innerHeight / 2, 1 / 1.22);
+      setTimeout(() => canvas.classList.remove("smooth"), 250);
+    });
+
+    document.getElementById("btn-zoom-reset").addEventListener("click", () => {
+      centerTree(state.lastNodeId || "static_main", false);
+    });
+
+    window.addEventListener("resize", () => {
+      clampCamera();
+      applyCamera();
+    });
+
+    // ================= СОХРАНЕНИЕ И ИГРОВАЯ ЛОГИКА =================
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.log("Ошибка загрузки сохранения", e);
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-stars").textContent = state.stars;
+      document.getElementById("hud-coins").textContent = state.coins;
+      const completedCount = Object.keys(state.completed).length;
+      document.getElementById("hud-progress").textContent = `${completedCount}/${NODES.length}`;
+
+      const toggle = document.getElementById("neural-toggle");
+      const icon = document.getElementById("neural-check-icon");
+      const cap = document.getElementById("neural-caption");
+      if (state.neuralOn) {
+        toggle.classList.add("active");
+        icon.textContent = "✓";
+        cap.innerHTML = "НЕЙРОНКА<br/>ВКЛ 🧠";
+      } else {
+        toggle.classList.remove("active");
+        icon.textContent = "";
+        cap.innerHTML = "НЕЙРОНКА<br/>ВЫКЛ";
+      }
+    }
+
+    function drawLines() {
+      const svg = document.getElementById("tree-lines");
+      svg.innerHTML = "";
+      NODES.forEach(node => {
+        if (!node.parent) return;
+        const parent = NODES.find(n => n.id === node.parent);
+        if (!parent) return;
+
+        const x1 = parent.x + 54;
+        const y1 = parent.y + 82;
+        const x2 = node.x + 54;
+        const y2 = node.y;
+
+        const midY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
+        svg.appendChild(path);
+      });
+    }
+
+    function renderTree(justUnlockedId = null) {
+      drawLines();
+
+      NODES.forEach(node => {
+        const card = document.createElement("div");
+        const isUnlocked = state.unlocked.includes(node.id);
+        const comp = state.completed[node.id];
+
+        card.className = "node-card";
+        if (isUnlocked) card.classList.add("unlocked");
+        else card.classList.add("locked");
+        if (comp) card.classList.add("completed");
+        if (activeQuiz.nodeId === node.id && document.getElementById("quiz-drawer").classList.contains("open")) {
+          card.classList.add("active-node");
+        }
+        if (justUnlockedId === node.id) card.classList.add("just-unlocked");
+
+        card.style.left = node.x + "px";
+        card.style.top = node.y + "px";
+
+        card.innerHTML = `
+          <div class="node-icon">${node.icon}</div>
+          <div class="node-title">${node.title}</div>
+          <div class="node-progress">${comp ? comp.bestPercent + "%" : "0 / 10"}</div>
+          ${comp ? `<div class="node-stars">⭐${comp.stars}</div>` : ""}
+        `;
+
+        card.addEventListener("click", () => {
+          if (dragMoved) return;
+          if (!isUnlocked) {
+            showBanner("🔒 Узел закрыт! Сначала пройди предыдущий уровень.", false);
+            return;
+          }
+          openNodeQuiz(node.id);
+        });
+
+        canvas.appendChild(card);
+      });
+
+      const lastNode = NODES.find(n => n.id === state.lastNodeId) || NODES[0];
+      const lastComp = state.completed[lastNode.id];
+      if (lastComp && lastComp.bestPercent >= 50) {
+        showBanner(`COMPLETE! ${lastNode.title} (${lastComp.bestPercent}%)`, true);
+      } else {
+        showBanner(`${lastNode.icon} ${lastNode.title} — нажми на узел для старта`, false);
+      }
+    }
+
+    function showBanner(text, isComplete) {
+      const el = document.getElementById("banner-status");
+      el.textContent = text;
+      if (isComplete) el.classList.add("complete");
+      else el.classList.remove("complete");
+    }
+
+    function openNodeQuiz(nodeId) {
+      const node = NODES.find(n => n.id === nodeId);
+      const rawQuestions = QUESTIONS[nodeId] || [];
+      state.lastNodeId = nodeId;
+      saveProgress();
+
+      activeQuiz = {
+        nodeId,
+        questions: rawQuestions,
+        index: 0,
+        mistakes: 0,
+        solvedPoints: 0,
+        totalPoints: rawQuestions.length,
+        currentQuestion: null,
+        isReformulated: false,
+        attemptOnCurrent: 0
+      };
+
+      document.getElementById("quiz-title").textContent = `${node.icon} ${node.title}`;
+      document.getElementById("quiz-drawer").classList.add("open");
+      renderTree();
+      centerTree(nodeId, true);
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const qObj = activeQuiz.questions[activeQuiz.index];
+      activeQuiz.currentQuestion = qObj;
+      activeQuiz.isReformulated = false;
+      activeQuiz.attemptOnCurrent = 0;
+
+      document.getElementById("quiz-counter").textContent = `Вопрос ${activeQuiz.index + 1} / ${activeQuiz.totalPoints}`;
+      document.getElementById("quiz-mistakes").textContent = `Ошибок: ${activeQuiz.mistakes}`;
+      document.getElementById("quiz-neural-pill").style.display = state.neuralOn ? "inline-block" : "none";
+
+      const feedback = document.getElementById("feedback-box");
+      feedback.style.display = "none";
+
+      const submitBtn = document.getElementById("btn-submit");
+      submitBtn.textContent = "Ответить";
+      submitBtn.disabled = false;
+      submitBtn.onclick = checkAnswer;
+
+      if (state.neuralOn) {
+        applyReformulatedQuestion(qObj);
+      } else {
+        applyStandardQuestion(qObj);
+      }
+    }
+
+    function applyStandardQuestion(qObj) {
+      activeQuiz.isReformulated = false;
+      const qText = document.getElementById("question-text");
+      const codeBox = document.getElementById("code-snippet");
+      const optionsList = document.getElementById("options-list");
+      const codeInput = document.getElementById("code-input");
+
+      qText.textContent = qObj.q;
+      optionsList.innerHTML = "";
+      codeInput.value = "";
+
+      if (qObj.code) {
+        codeBox.style.display = "block";
+        codeBox.textContent = qObj.code;
+      } else {
+        codeBox.style.display = "none";
+      }
+
+      if (qObj.type === "choice") {
+        codeInput.style.display = "none";
+        optionsList.style.display = "flex";
+        qObj.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => {
+            optionsList.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          };
+          optionsList.appendChild(btn);
+        });
+      } else {
+        optionsList.style.display = "none";
+        codeInput.style.display = "block";
+        codeInput.placeholder = qObj.type === "error" ? "Введи исправленный код..." : "Введи ответ...";
+      }
+    }
+
+    function applyReformulatedQuestion(qObj) {
+      activeQuiz.isReformulated = true;
+      const qText = document.getElementById("question-text");
+      const codeBox = document.getElementById("code-snippet");
+      const optionsList = document.getElementById("options-list");
+      const codeInput = document.getElementById("code-input");
+
+      qText.textContent = qObj.neuralQ || qObj.q;
+      optionsList.innerHTML = "";
+      codeInput.value = "";
+
+      const codeToShow = qObj.neuralCode !== undefined ? qObj.neuralCode : qObj.code;
+      if (codeToShow) {
+        codeBox.style.display = "block";
+        codeBox.textContent = codeToShow;
+      } else {
+        codeBox.style.display = "none";
+      }
+
+      const isChoice = qObj.neuralOptions && qObj.neuralOptions.length > 0;
+      if (isChoice) {
+        codeInput.style.display = "none";
+        optionsList.style.display = "flex";
+        qObj.neuralOptions.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => {
+            optionsList.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          };
+          optionsList.appendChild(btn);
+        });
+      } else {
+        optionsList.style.display = "none";
+        codeInput.style.display = "block";
+        codeInput.placeholder = "Введи ответ на переформулированный вопрос...";
+      }
+    }
+
+    function normalize(str) {
+      return (str || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/[“”]/g, "\"");
+    }
+
+    // Проверка ответа — НИКОГДА не завершает тест досрочно!
+    function checkAnswer() {
+      const qObj = activeQuiz.currentQuestion;
+      let userAnswer = "";
+      const isChoice = activeQuiz.isReformulated
+        ? (qObj.neuralOptions && qObj.neuralOptions.length > 0)
+        : qObj.type === "choice";
+
+      if (isChoice) {
+        const selected = document.querySelector(".option-btn.selected");
+        if (!selected) {
+          showFeedback("Выбери один из вариантов ответа!", false);
+          return;
+        }
+        userAnswer = selected.textContent;
+      } else {
+        userAnswer = document.getElementById("code-input").value;
+        if (!userAnswer.trim()) {
+          showFeedback("Напиши ответ в поле ввода!", false);
+          return;
+        }
+      }
+
+      const correctAnswer = activeQuiz.isReformulated
+        ? (qObj.neuralAnswer || qObj.answer)
+        : qObj.answer;
+
+      const isCorrect = normalize(userAnswer).toLowerCase() === normalize(correctAnswer).toLowerCase();
+      const isLastQuestion = activeQuiz.index === activeQuiz.totalPoints - 1;
+
+      if (isCorrect) {
+        if (activeQuiz.attemptOnCurrent === 0) {
+          activeQuiz.solvedPoints += 1;
+        } else {
+          activeQuiz.solvedPoints += 0.5;
+        }
+
+        showFeedback(`✅ Верно! ${qObj.explain}`, true);
+        const submitBtn = document.getElementById("btn-submit");
+        submitBtn.textContent = isLastQuestion ? "Завершить тест и узнать % ➔" : "Следующий вопрос ➔";
+        submitBtn.onclick = nextQuestion;
+      } else {
+        activeQuiz.mistakes += 1;
+        document.getElementById("quiz-mistakes").textContent = `Ошибок: ${activeQuiz.mistakes}`;
+
+        const submitBtn = document.getElementById("btn-submit");
+
+        if (activeQuiz.attemptOnCurrent === 0) {
+          showFeedback(
+            `❌ Ошибка! Правильный ответ: <b>${correctAnswer}</b>.<br/>Попробуй ответить на переформулированный вопрос!`,
+            false
+          );
+          submitBtn.textContent = "🔄 Ответить на переформулированный";
+          submitBtn.onclick = () => {
+            activeQuiz.attemptOnCurrent = 1;
+            applyReformulatedQuestion(qObj);
+            document.getElementById("feedback-box").style.display = "none";
+            submitBtn.textContent = "Проверить ответ";
+            submitBtn.onclick = checkAnswer;
+          };
+        } else {
+          showFeedback(
+            `❌ Снова ошибка! Правильный ответ: <b>${correctAnswer}</b>. ${qObj.explain}`,
+            false
+          );
+          submitBtn.textContent = isLastQuestion ? "Завершить тест и узнать % ➔" : "Следующий вопрос ➔";
+          submitBtn.onclick = nextQuestion;
+        }
+      }
+    }
+
+    function showFeedback(html, good) {
+      const fb = document.getElementById("feedback-box");
+      fb.style.display = "block";
+      fb.innerHTML = html;
+      fb.style.borderLeftColor = good ? "var(--green-glow)" : "var(--danger)";
+    }
+
+    function nextQuestion() {
+      activeQuiz.index += 1;
+      if (activeQuiz.index >= activeQuiz.totalPoints) {
+        finishQuiz();
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      const nodeId = activeQuiz.nodeId;
+      const total = activeQuiz.totalPoints || 1;
+      let percent = Math.round((activeQuiz.solvedPoints / total) * 100);
+      percent = clamp(percent, 0, 100);
+
+      let starsEarned = 0;
+      let coinsEarned = 0;
+      if (percent >= 90) { starsEarned = 3; coinsEarned = 30; }
+      else if (percent >= 70) { starsEarned = 2; coinsEarned = 20; }
+      else if (percent >= 50) { starsEarned = 1; coinsEarned = 10; }
+      else { starsEarned = 0; coinsEarned = 3; }
+
+      const prev = state.completed[nodeId];
+      if (!prev || percent > prev.bestPercent) {
+        state.completed[nodeId] = { bestPercent: percent, stars: starsEarned, attempts: (prev ? prev.attempts : 0) + 1 };
+      } else if (prev) {
+        prev.attempts += 1;
+      }
+
+      state.coins += coinsEarned;
+      if (!prev || starsEarned > prev.stars) {
+        state.stars += (starsEarned - (prev ? prev.stars : 0));
+      }
+
+      let newlyUnlocked = null;
+      if (percent >= 50) {
+        NODES.forEach(n => {
+          if (n.parent === nodeId && !state.unlocked.includes(n.id)) {
+            state.unlocked.push(n.id);
+            newlyUnlocked = n.id;
+          }
+        });
+      }
+
+      saveProgress();
+      renderTree(newlyUnlocked);
+
+      if (newlyUnlocked) {
+        showBanner(`COMPLETE! Ветка разблокирована! (${percent}%)`, true);
+        spawnUnlockParticles();
+        setTimeout(() => centerTree(newlyUnlocked, false), 350);
+      } else {
+        showBanner(`COMPLETE! ${percent}% — отличная работа!`, percent >= 50);
+      }
+
+      document.getElementById("result-title").textContent = percent >= 50 ? "Уровень пройден!" : "Можно лучше!";
+      document.getElementById("result-stars").textContent = "⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned);
+      document.getElementById("result-percent").textContent = `${percent}%`;
+      document.getElementById("result-reward").textContent = `+${coinsEarned} 🪙 монет · Ошибок: ${activeQuiz.mistakes} · Лучший результат: ${state.completed[nodeId].bestPercent}%`;
+      document.getElementById("result-modal").classList.add("open");
+    }
+
+    function spawnUnlockParticles() {
+      const colors = ["#ffd369", "#97e63c", "#00e5ff", "#ffffff"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
+        p.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 24;
+        const dist = 120 + Math.random() * 140;
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    // ================= СОБЫТИЯ UI =================
+    document.getElementById("btn-start").addEventListener("click", () => {
+      document.getElementById("start-screen").classList.add("hidden");
+      state.started = true;
+      saveProgress();
+
+      setTimeout(() => {
+        viewport.classList.add("show");
+        centerTree(state.lastNodeId || "static_main", false);
+      }, 100);
+      setTimeout(() => document.getElementById("neural-box").classList.add("show"), 250);
+      setTimeout(() => document.getElementById("zoom-controls").classList.add("show"), 300);
+      setTimeout(() => document.getElementById("bottom-banner").classList.add("show"), 400);
+      setTimeout(() => document.getElementById("top-hud").classList.add("show"), 500);
+      setTimeout(() => {
+        const hint = document.getElementById("pan-hint");
+        const isTouch = window.matchMedia("(pointer: coarse)").matches;
+        hint.textContent = isTouch
+          ? "👆 Тяни одним пальцем • Двумя пальцами — зум"
+          : "🖱️ Тяни мышкой • Колесо мыши — зум";
+        hint.classList.add("show");
+        setTimeout(() => hint.classList.remove("show"), 5500);
+      }, 600);
+    });
+
+    document.getElementById("neural-toggle").addEventListener("click", () => {
+      state.neuralOn = !state.neuralOn;
+      saveProgress();
+      if (document.getElementById("quiz-drawer").classList.contains("open")) {
+        renderCurrentQuestion();
+      }
+    });
+
+    document.getElementById("quiz-close").addEventListener("click", () => {
+      document.getElementById("quiz-drawer").classList.remove("open");
+      renderTree();
+    });
+
+    document.getElementById("banner-next-btn").addEventListener("click", () => {
+      const nextNode = NODES.find(n => state.unlocked.includes(n.id) && !state.completed[n.id])
+        || NODES.find(n => n.id === state.lastNodeId)
+        || NODES[0];
+      openNodeQuiz(nextNode.id);
+    });
+
+    document.getElementById("btn-result-ok").addEventListener("click", () => {
+      document.getElementById("result-modal").classList.remove("open");
+      document.getElementById("quiz-drawer").classList.remove("open");
+      renderTree();
+      centerTree(state.lastNodeId, false);
+    });
+
+    document.getElementById("btn-result-retry").addEventListener("click", () => {
+      document.getElementById("result-modal").classList.remove("open");
+      openNodeQuiz(activeQuiz.nodeId);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (confirm("Точно сбросить весь прогресс и начать заново?")) {
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      }
+    });
+
+    loadProgress();
+    updateHUD();
+    renderTree();
+    applyCamera();
+
+    if (state.started) {
+      document.getElementById("start-screen").classList.add("hidden");
+      viewport.classList.add("show");
+      document.getElementById("neural-box").classList.add("show");
+      document.getElementById("zoom-controls").classList.add("show");
+      document.getElementById("bottom-banner").classList.add("show");
+      document.getElementById("top-hud").classList.add("show");
+      setTimeout(() => centerTree(state.lastNodeId || "static_main", false), 60);
+    }
+  </script>
+</body>
+</html>
