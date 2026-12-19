@@ -3,12 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#586b77" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json" />
   <title>C# Knowledge Tree — Изучай C# в игре</title>
+
+  <!-- ИКОНКИ ПРИЛОЖЕНИЯ И ВКЛАДКИ -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- PWA / МОБИЛЬНЫЕ НАСТРОЙКИ -->
+  <meta name="theme-color" content="#586b77" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="C# Tree" />
+
   <style>
     :root {
       --bg-main: #586b77;
@@ -173,36 +183,6 @@
     .hud-btn:hover {
       border-color: var(--gold-bright);
       background: #454f57;
-    }
-
-    /* ================= АВАТАРКА В HUD ================= */
-    .hud-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 3px solid var(--gold);
-      background: #2d3337;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      cursor: default;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-      transition: transform 0.15s, border-color 0.2s;
-      flex-shrink: 0;
-    }
-
-    .hud-avatar:hover {
-      transform: scale(1.08);
-      border-color: var(--gold-bright);
-    }
-
-    .hud-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
     }
 
     /* ================= ЛЕВАЯ ПАНЕЛЬ H (НЕЙРОНКА) ================= */
@@ -956,13 +936,6 @@
         border-width: 1.5px;
       }
 
-      .hud-avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 18px;
-        border-width: 2px;
-      }
-
       .neural-box {
         top: 46px;
       }
@@ -1054,9 +1027,6 @@
   <div id="app">
     <!-- Верхний HUD -->
     <div class="top-hud" id="top-hud">
-      <div class="hud-avatar" id="hud-avatar" title="Аватарка игрока">
-        <span id="avatar-img">🐱</span>
-      </div>
       <div class="hud-badge">⭐ <span id="hud-stars">0</span></div>
       <div class="hud-badge">🪙 <span id="hud-coins">0</span></div>
       <div class="hud-badge">🎯 <span id="hud-progress">1/21</span></div>
@@ -2139,9 +2109,6 @@
     function renderTree(justUnlockedId = null) {
       drawLines();
 
-      // Убираем старые карточки, чтобы они не наслаивались друг на друга
-      canvas.querySelectorAll(".node-card").forEach(c => c.remove());
-
       NODES.forEach(node => {
         const card = document.createElement("div");
         const isUnlocked = state.unlocked.includes(node.id);
@@ -2329,7 +2296,6 @@
         .replace(/[“”]/g, "\"");
     }
 
-    // Проверка ответа — НИКОГДА не завершает тест досрочно!
     function checkAnswer() {
       const qObj = activeQuiz.currentQuestion;
       let userAnswer = "";
@@ -2487,31 +2453,6 @@
         setTimeout(() => p.remove(), 950);
       }
     }
-
-    // ================= АВАТАРКА =================
-    // Порядок поиска: сначала avatar.png, если его нет — apple-touch-icon.png,
-    // если и его нет — эмодзи по умолчанию.
-    const AVATAR_FILENAME = "avatar.png";
-    const avatarSlot = document.getElementById("avatar-img");
-
-    function tryLoadAvatar(sources) {
-      if (!sources.length) {
-        avatarSlot.textContent = "🐱";
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        avatarSlot.innerHTML = "";
-        const el = document.createElement("img");
-        el.src = img.src;
-        el.alt = "Аватар";
-        avatarSlot.appendChild(el);
-      };
-      img.onerror = () => tryLoadAvatar(sources.slice(1));
-      img.src = sources[0];
-    }
-
-    tryLoadAvatar([AVATAR_FILENAME, "apple-touch-icon.png"]);
 
     // ================= СОБЫТИЯ UI =================
     document.getElementById("btn-start").addEventListener("click", () => {
