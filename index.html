@@ -175,7 +175,7 @@
       background: #454f57;
     }
 
-    /* ================= АВАТАРКА ИГРОКА ================= */
+    /* ================= АВАТАРКА В HUD ================= */
     .hud-avatar {
       width: 40px;
       height: 40px;
@@ -186,6 +186,7 @@
       align-items: center;
       justify-content: center;
       font-size: 22px;
+      cursor: default;
       overflow: hidden;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
       transition: transform 0.15s, border-color 0.2s;
@@ -201,6 +202,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     /* ================= ЛЕВАЯ ПАНЕЛЬ H (НЕЙРОНКА) ================= */
@@ -957,9 +959,8 @@
       .hud-avatar {
         width: 32px;
         height: 32px;
-        border-width: 2px;
-        border-radius: 9px;
         font-size: 18px;
+        border-width: 2px;
       }
 
       .neural-box {
@@ -2136,9 +2137,10 @@
     }
 
     function renderTree(justUnlockedId = null) {
-      // Убираем старые карточки, чтобы они не наслаивались при повторной отрисовке
-      canvas.querySelectorAll(".node-card").forEach(c => c.remove());
       drawLines();
+
+      // Убираем старые карточки, чтобы они не наслаивались друг на друга
+      canvas.querySelectorAll(".node-card").forEach(c => c.remove());
 
       NODES.forEach(node => {
         const card = document.createElement("div");
@@ -2486,23 +2488,30 @@
       }
     }
 
-    // ================= АВАТАРКА ИГРОКА =================
-    // Положи рядом с index.html файл с именем avatar.png — и он появится в HUD.
+    // ================= АВАТАРКА =================
+    // Порядок поиска: сначала avatar.png, если его нет — apple-touch-icon.png,
+    // если и его нет — эмодзи по умолчанию.
     const AVATAR_FILENAME = "avatar.png";
     const avatarSlot = document.getElementById("avatar-img");
 
-    function loadAvatar() {
+    function tryLoadAvatar(sources) {
+      if (!sources.length) {
+        avatarSlot.textContent = "🐱";
+        return;
+      }
       const img = new Image();
       img.onload = () => {
-        avatarSlot.innerHTML = `<img src="${AVATAR_FILENAME}" alt="Аватар">`;
+        avatarSlot.innerHTML = "";
+        const el = document.createElement("img");
+        el.src = img.src;
+        el.alt = "Аватар";
+        avatarSlot.appendChild(el);
       };
-      img.onerror = () => {
-        avatarSlot.textContent = "🐱";
-      };
-      img.src = AVATAR_FILENAME;
+      img.onerror = () => tryLoadAvatar(sources.slice(1));
+      img.src = sources[0];
     }
 
-    loadAvatar();
+    tryLoadAvatar([AVATAR_FILENAME, "apple-touch-icon.png"]);
 
     // ================= СОБЫТИЯ UI =================
     document.getElementById("btn-start").addEventListener("click", () => {
