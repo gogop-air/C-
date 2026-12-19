@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#586b77" />
   <title>C# Knowledge Tree — Изучай C# в игре</title>
+  <link rel="icon" href="favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" href="favicon-16x16.png" sizes="16x16" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
     :root {
       --bg-main: #586b77;
@@ -169,6 +172,35 @@
     .hud-btn:hover {
       border-color: var(--gold-bright);
       background: #454f57;
+    }
+
+    /* ================= АВАТАРКА (лежит рядом как avatar.png) ================= */
+    .hud-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 3px solid var(--gold);
+      background: #2d3337;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: transform 0.15s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .hud-avatar:hover {
+      transform: scale(1.08);
+      border-color: var(--gold-bright);
+    }
+
+    .hud-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
     }
 
     /* ================= ЛЕВАЯ ПАНЕЛЬ H (НЕЙРОНКА) ================= */
@@ -922,6 +954,13 @@
         border-width: 1.5px;
       }
 
+      .hud-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+        border-width: 2px;
+      }
+
       .neural-box {
         top: 46px;
       }
@@ -1013,6 +1052,9 @@
   <div id="app">
     <!-- Верхний HUD -->
     <div class="top-hud" id="top-hud">
+      <div class="hud-avatar" id="hud-avatar" title="Аватарка игрока (файл avatar.png)">
+        <span id="avatar-img">🐱</span>
+      </div>
       <div class="hud-badge">⭐ <span id="hud-stars">0</span></div>
       <div class="hud-badge">🪙 <span id="hud-coins">0</span></div>
       <div class="hud-badge">🎯 <span id="hud-progress">1/21</span></div>
@@ -1100,6 +1142,7 @@
      ********************************************************************/
 
     const SAVE_KEY = "csharp_knowledge_tree_save_v1";
+    const AVATAR_FILENAME = "avatar.png"; // положи этот файл рядом с index.html
 
     const NODES = [
       { id: "static_main", title: "static", icon: "⚙️", parent: null, x: 470, y: 20, tier: 1 },
@@ -2095,6 +2138,9 @@
     function renderTree(justUnlockedId = null) {
       drawLines();
 
+      // Удаляем старые карточки, но оставляем SVG с линиями
+      Array.from(canvas.querySelectorAll(".node-card")).forEach(el => el.remove());
+
       NODES.forEach(node => {
         const card = document.createElement("div");
         const isUnlocked = state.unlocked.includes(node.id);
@@ -2441,6 +2487,25 @@
       }
     }
 
+    // ================= АВАТАРКА (файл avatar.png рядом с index.html) =================
+    const avatarSlot = document.getElementById("avatar-img");
+
+    function loadAvatar() {
+      const img = new Image();
+
+      img.onload = () => {
+        avatarSlot.innerHTML = `<img src="${AVATAR_FILENAME}" alt="Аватар">`;
+      };
+
+      img.onerror = () => {
+        // Файл avatar.png не найден — показываем эмодзи по умолчанию
+        avatarSlot.textContent = "🐱";
+      };
+
+      // параметр против кэширования неудачной попытки загрузки
+      img.src = AVATAR_FILENAME + "?v=" + Date.now();
+    }
+
     // ================= СОБЫТИЯ UI =================
     document.getElementById("btn-start").addEventListener("click", () => {
       document.getElementById("start-screen").classList.add("hidden");
@@ -2507,6 +2572,7 @@
 
     loadProgress();
     updateHUD();
+    loadAvatar();
     renderTree();
     applyCamera();
 
