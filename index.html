@@ -834,6 +834,30 @@
       100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
     }
 
+    /* ================= КНОПКА ВЫХОДА (СКАЧАТЬ АРХИВ) ================= */
+    .exit-download-btn {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      top: max(10px, env(safe-area-inset-top));
+      z-index: 80;
+      background: rgba(35, 39, 42, 0.82);
+      border: 2px solid rgba(215, 178, 109, 0.55);
+      color: #f4f7f8;
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: 0.2s;
+    }
+
+    .exit-download-btn:hover {
+      opacity: 1;
+      border-color: var(--gold-bright);
+      background: #454f57;
+    }
+
     /* ================= АДАПТИВ: ПЛАНШЕТЫ И ТЕЛЕФОНЫ ================= */
     @media (max-width: 900px) {
       .quiz-drawer {
@@ -1025,6 +1049,9 @@
 
   <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
   <div id="app">
+    <!-- Кнопка выхода: скачивает zip с игрой -->
+    <button class="exit-download-btn" id="btn-exit-download" title="Скачать игру архивом">Выход</button>
+
     <!-- Верхний HUD -->
     <div class="top-hud" id="top-hud">
       <div class="hud-badge">⭐ <span id="hud-stars">0</span></div>
@@ -2455,6 +2482,15 @@
     }
 
     // ================= СОБЫТИЯ UI =================
+    document.getElementById("btn-exit-download").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = "./CSharpGame.zip";
+      a.download = "CSharpGame.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
     document.getElementById("btn-start").addEventListener("click", () => {
       document.getElementById("start-screen").classList.add("hidden");
       state.started = true;
