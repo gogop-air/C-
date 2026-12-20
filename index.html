@@ -1136,9 +1136,6 @@
   </div>
 
   <script>
-    /********************************************************************
-     * C# KNOWLEDGE TREE — ПОЛНЫЙ ПРОХОД ТЕСТА ДО КОНЦА + PAN & ZOOM
-     ********************************************************************/
 
     const SAVE_KEY = "csharp_knowledge_tree_save_v1";
 
@@ -2482,13 +2479,8 @@
     }
 
     // ================= СОБЫТИЯ UI =================
-    document.getElementById("btn-exit-download").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.href = "./CSharpGame.zip";
-      a.download = "CSharpGame.zip";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+        document.getElementById("btn-exit-download").addEventListener("click", () => {
+      showBanner("Скачать файл вам поможет создатель! Попросите его об этом.", false);
     });
 
     document.getElementById("btn-start").addEventListener("click", () => {
